@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calling Features: Competitive Analysis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0F1117;
+    --surface: #181C27;
+    --surface-2: #1E2333;
+    --border: rgba(255,255,255,0.07);
+    --text: #E8EAF0;
+    --text-muted: #6B7280;
+    --text-dim: #9CA3AF;
+
+    --reply: #4ADE80;
+    --reply-dim: rgba(74,222,128,0.12);
+    --apollo: #60A5FA;
+    --apollo-dim: rgba(96,165,250,0.12);
+    --lemlist: #FBBF24;
+    --lemlist-dim: rgba(251,191,36,0.12);
+
+    --gap: #F87171;
+    --gap-dim: rgba(248,113,113,0.1);
+    --yes: #4ADE80;
+    --partial: #FBBF24;
+    --no: #374151;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 2rem;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 2.5rem;
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+  .title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-dim);
+    max-width: 600px;
+    line-height: 1.6;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .meta-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  /* Platform legend */
+  .legend {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 2rem;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Table */
+  .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead th {
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  thead th:not(:first-child) { text-align: center; }
+  thead th.th-reply { color: var(--reply); }
+  thead th.th-apollo { color: var(--apollo); }
+  thead th.th-lemlist { color: var(--lemlist); }
+
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover td { background: rgba(255,255,255,0.02); }
+
+  td {
+    padding: 10px 14px;
+    vertical-align: top;
+    background: var(--surface-2);
+  }
+  td:not(:first-child) { text-align: center; }
+
+  .feat-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .feat-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+  .feat-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  /* Status pills */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .pill-yes { background: rgba(74,222,128,0.12); color: #4ADE80; }
+  .pill-no { background: rgba(255,255,255,0.05); color: #4B5563; }
+  .pill-partial { background: rgba(251,191,36,0.12); color: #FBBF24; }
+  .pill-gap { background: var(--gap-dim); color: var(--gap); border: 1px solid rgba(248,113,113,0.2); }
+
+  .gap-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--gap-dim);
+    color: var(--gap);
+    border: 1px solid rgba(248,113,113,0.2);
+    margin-left: 6px;
+    vertical-align: middle;
+    letter-spacing: 0.03em;
+  }
+
+  /* Signal cards */
+  .signals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .signal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.125rem;
+  }
+  .signal-card.high { border-left: 3px solid var(--gap); }
+  .signal-card.medium { border-left: 3px solid var(--partial); }
+  .signal-topic {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .signal-topic.high { color: var(--gap); }
+  .signal-topic.medium { color: var(--partial); }
+  .signal-quote {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+  .signal-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .signal-company {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .mrr-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(74,222,128,0.1);
+    color: #4ADE80;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .mrr-badge.high { background: rgba(248,113,113,0.1); color: var(--gap); }
+
+  /* Best-in-class */
+  .bic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .bic-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.125rem;
+  }
+  .bic-gap {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .bic-winner {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .bic-why {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* Roadmap */
+  .roadmap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .roadmap-item {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: start;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .roadmap-num {
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted);
+    padding-top: 1px;
+  }
+  .roadmap-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .roadmap-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .effort-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    align-self: center;
+  }
+  .effort-low { background: rgba(74,222,128,0.1); color: #4ADE80; }
+  .effort-mid { background: rgba(251,191,36,0.1); color: #FBBF24; }
+  .effort-high { background: rgba(248,113,113,0.1); color: var(--gap); }
+
+  .jira-link {
+    font-size: 10px;
+    color: var(--apollo);
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 3px;
+    display: inline-block;
+  }
+  .jira-link:hover { text-decoration: underline; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">Competitive Intelligence · June 2026</div>
+  <div class="title">Calling Features: Lemlist vs Apollo vs Reply</div>
+  <div class="subtitle">Deep-dive into calling capabilities based on official help centers, documentation, and verified customer signals from #features-requests and #feedback.</div>
+  <div class="meta-row">
+    <div class="meta-item">
+      <div class="meta-dot" style="background:var(--reply)"></div>
+      Reply.io — subject
+    </div>
+    <div class="meta-item">
+      <div class="meta-dot" style="background:var(--apollo)"></div>
+      Apollo.io — primary benchmark
+    </div>
+    <div class="meta-item">
+      <div class="meta-dot" style="background:var(--lemlist)"></div>
+      Lemlist — direct competitor
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><span style="width:8px;height:8px;border-radius:50%;background:#4ADE80;display:inline-block"></span> Available</div>
+  <div class="legend-item"><span style="width:8px;height:8px;border-radius:50%;background:#FBBF24;display:inline-block"></span> Partial</div>
+  <div class="legend-item"><span style="width:8px;height:8px;border-radius:50%;background:#374151;display:inline-block"></span> Not available</div>
+  <div class="legend-item"><span style="width:8px;height:8px;border-radius:50%;background:#F87171;display:inline-block"></span> Confirmed gap in Reply</div>
+</div>
+
+<!-- BASIC DIALER -->
+<div class="section">
+  <div class="section-label">Basic Dialer</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:38%">Feature</th>
+          <th class="th-lemlist" style="width:20%">Lemlist</th>
+          <th class="th-apollo" style="width:20%">Apollo</th>
+          <th class="th-reply" style="width:22%">Reply</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="feat-name">Click-to-call (native VoIP)</div><div class="feat-desc">dial directly from the platform</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">Multichannel Expert+</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">Professional+ ($79/mo)</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">add-on $29/mo, Twilio</div></td>
+        </tr>
+        <tr>
+          <td><div class="feat-name">Rent phone number</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">31 countries, ~$15/mo</div></td>
+          <td><span class="pill pill-yes">✓</span></td>
+          <td><span class="pill pill-yes">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feat-name">Custom caller ID</div></td>
+          <td><span class="pill pill-yes">✓</span></td>
+          <td><span class="pill pill-yes">✓</span></td>
+          <td><span class="pill pill-partial">Partial</span><div class="feat-note">US/CA only</div></td>
+        </tr>
+        <tr>
+          <td><div class="feat-name">Local presence</div><div class="feat-desc">show local number to prospect</div></td>
+          <td><span class="pill pill-partial">Basic</span><div class="feat-note">buy local numbers manually</div></td>
+          <td><span class="pill pill-yes">✓</span></td>
+          <td><span class="pill pill-yes">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feat-name">Phone-to-phone audio</div><div class="feat-desc">bypass VoIP — calls SDR first, then prospect</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">2× credits/min</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">bridge method</div></td>
+          <td><span class="pill pill-no">✗</span></td>
+        </tr>
+        <tr>
+          <td><div class="feat-name">Auto-trigger call on email open</div></td>
+          <td><span class="pill pill-no">✗</span></td>
+          <td><span class="pill pill-no">✗</span></td>
+          <td><span class="pill pill-partial">Bridge-call</span><div class="feat-note">SDR must accept to connect</div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PRODUCTIVITY -->
+<div class="section">
+  <div class="section-label">Productivity & Automation</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:38%">Feature</th>
+          <th class="th-lemlist" style="width:20%">Lemlist</th>
+          <th class="th-apollo" style="width:20%">Apollo</th>
+          <th class="th-reply" style="width:22%">Reply</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="feat-name">Voicemail drop (1-click) <span class="gap-tag">GAP</span></div>
+            <div class="feat-desc">pre-recorded message dropped with one click when call goes to voicemail</div>
+          </td>
+          <td><span class="pill pill-no">✗</span></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">multiple recordings, auto-drop in parallel mode</div></td>
+          <td><span class="pill pill-gap">✗ missing</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feat-name">Parallel / Power dialer <span class="gap-tag">GAP</span></div>
+            <div class="feat-desc">call multiple prospects simultaneously, connect only to those who answer</div>
+          </td>
+          <td><span class="pill pill-no">✗</span><div class="feat-note">Trellus integration only</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">up to 5 simultaneous, Professional+</div></td>
+          <td><span class="pill pill-gap">✗ missing</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feat-name">Ringless voicemail</div>
+            <div class="feat-desc">drop audio directly into voicemail inbox without ringing</div>
+          </td>
+          <td><span class="pill pill-no">✗</span></td>
+          <td><span class="pill pill-no">✗</span><div class="feat-note">via Zapier + VoiceDrop only</div></td>
+          <td><span class="pill pill-no">✗</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- INTELLIGENCE -->
+<div class="section">
+  <div class="section-label">Recording, Transcription & Analytics</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:38%">Feature</th>
+          <th class="th-lemlist" style="width:20%">Lemlist</th>
+          <th class="th-apollo" style="width:20%">Apollo</th>
+          <th class="th-reply" style="width:22%">Reply</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="feat-name">Call recording</div></td>
+          <td><span class="pill pill-yes">✓</span></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">4,000 min/yr on Professional</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">team-level permission controls</div></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feat-name">AI transcription <span class="gap-tag">GAP</span></div>
+            <div class="feat-desc">auto-convert call recording to searchable text</div>
+          </td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">native, searchable transcript</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">Professional+</div></td>
+          <td><span class="pill pill-gap">✗ missing</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feat-name">AI summary after call <span class="gap-tag">GAP</span></div>
+            <div class="feat-desc">auto-generated notes from the call</div>
+          </td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">"Summarize this call" button</div></td>
+          <td><span class="pill pill-yes">✓</span></td>
+          <td><span class="pill pill-gap">✗ missing</span></td>
+        </tr>
+        <tr>
+          <td><div class="feat-name">Shareable call link</div><div class="feat-desc">share recording + transcript with team</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">generates shareable link</div></td>
+          <td><span class="pill pill-yes">✓</span></td>
+          <td><span class="pill pill-partial">Partial</span><div class="feat-note">recording only, no transcript</div></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feat-name">Call reports per sequence <span class="gap-tag">GAP</span></div>
+            <div class="feat-desc">call analytics broken down by sequence, not just global</div>
+          </td>
+          <td><span class="pill pill-partial">Partial</span><div class="feat-note">campaign filter exists, no per-step</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">native in Sequences hub + AI assistant</div></td>
+          <td><span class="pill pill-gap">✗ missing</span><div class="feat-note">global / per-member only</div></td>
+        </tr>
+        <tr>
+          <td><div class="feat-name">Call outcome / disposition</div></td>
+          <td><span class="pill pill-yes">✓</span></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">custom dispositions</div></td>
+          <td><span class="pill pill-partial">Partial</span><div class="feat-note">can't edit after selection — known issue</div></td>
+        </tr>
+        <tr>
+          <td><div class="feat-name">CRM sync (calls)</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">HubSpot, Salesforce, Pipedrive</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">HubSpot, Salesforce</div></td>
+          <td><span class="pill pill-yes">✓</span><div class="feat-note">HubSpot, Salesforce, Pipedrive+</div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<hr>
+
+<!-- CUSTOMER SIGNALS -->
+<div class="section">
+  <div class="section-label">Customer Signals from #features-requests & #feedback</div>
+  <div class="signals-grid">
+    <div class="signal-card high">
+      <div class="signal-topic high">Voicemail Drop</div>
+      <div class="signal-quote">"A pre-recorded voicemail drop that you can leave when the original call goes to voicemail."</div>
+      <div class="signal-meta">
+        <span class="signal-company">will@praxissolutions.com</span>
+        <span class="mrr-badge">$500 MRR</span>
+      </div>
+    </div>
+    <div class="signal-card high">
+      <div class="signal-topic high">Voicemail Drop — Performance Data</div>
+      <div class="signal-quote">"Callback rates from voicemail drops were higher than connection rates from cold calls." Agency already using this in another tool.</div>
+      <div class="signal-meta">
+        <span class="signal-company">daniel@vistatechgroup.com</span>
+        <span class="mrr-badge high">$3,000 MRR</span>
+      </div>
+    </div>
+    <div class="signal-card high">
+      <div class="signal-topic high">Parallel / Auto-dialer</div>
+      <div class="signal-quote">"Auto-dialer is the only feature missing to outperform Outplay."</div>
+      <div class="signal-meta">
+        <span class="signal-company">joshua.guice@useinsider.com</span>
+        <span class="mrr-badge high">$40K potential</span>
+      </div>
+    </div>
+    <div class="signal-card medium">
+      <div class="signal-topic medium">AI Notes / Transcription</div>
+      <div class="signal-quote">"Quite often hear on demos: is it possible to add AI notes to the call recordings (or transcripts)?"</div>
+      <div class="signal-meta">
+        <span class="signal-company">Olesia Krilyshyn (from demos)</span>
+        <span class="mrr-badge">multiple users</span>
+      </div>
+    </div>
+    <div class="signal-card medium">
+      <div class="signal-topic medium">Call Reports per Sequence</div>
+      <div class="signal-quote">"Can't see call reports per sequence — only global or per team member. Can't analyze calls as part of sequence performance."</div>
+      <div class="signal-meta">
+        <span class="signal-company">nataliia.parydukha@syteca.com</span>
+        <span class="mrr-badge">$818 MRR</span>
+      </div>
+    </div>
+    <div class="signal-card medium">
+      <div class="signal-topic medium">Local Presence — Area Code Match</div>
+      <div class="signal-quote">"Automatic matching of caller ID area code to the contact's area code when placing outbound calls."</div>
+      <div class="signal-meta">
+        <span class="signal-company">joshua.ostrega@workjam.com</span>
+        <span class="mrr-badge">$1,520 MRR</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- BEST IN CLASS -->
+<div class="section">
+  <div class="section-label">Best-in-Class by Gap</div>
+  <div class="bic-grid">
+    <div class="bic-card">
+      <div class="bic-gap">Voicemail drop</div>
+      <div class="bic-winner" style="color:var(--apollo)">● Apollo</div>
+      <div class="bic-why">Native, multiple pre-recorded templates, automatically drops on unanswered calls during parallel dialing. Available on Professional ($79/mo) — same price tier as Reply.</div>
+    </div>
+    <div class="bic-card">
+      <div class="bic-gap">Parallel / Power dialer</div>
+      <div class="bic-winner" style="color:var(--apollo)">● Apollo</div>
+      <div class="bic-why">Up to 5 simultaneous calls, auto voicemail drop, human voice detection, built into sequences. Available on Professional.</div>
+    </div>
+    <div class="bic-card">
+      <div class="bic-gap">AI transcription + summary</div>
+      <div class="bic-winner" style="color:var(--lemlist)">● Lemlist (basic) · Salesloft (best)</div>
+      <div class="bic-why">Lemlist: native transcript + "Summarize this call" button + shareable link. Salesloft (enterprise): Key Moments, AI Scorecard, coaching insights — all synced to CRM.</div>
+    </div>
+    <div class="bic-card">
+      <div class="bic-gap">Call reports per sequence</div>
+      <div class="bic-winner" style="color:var(--apollo)">● Apollo</div>
+      <div class="bic-why">Sequence hub shows email + call performance in one view. AI assistant answers questions about the data in natural language.</div>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- ROADMAP -->
+<div class="section">
+  <div class="section-label">Proposed 5-Step Roadmap</div>
+  <div class="roadmap">
+    <div class="roadmap-item">
+      <div class="roadmap-num">01</div>
+      <div>
+        <div class="roadmap-title">Call outcome — allow editing after selection</div>
+        <div class="roadmap-desc">Remove restriction that prevents changing disposition (e.g. "To Call" → "Voicemail") after it's been set. Zero new infrastructure. Fixes data quality for every Cloud Calls user today.</div>
+      </div>
+      <span class="effort-badge effort-low">Quick win</span>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">02</div>
+      <div>
+        <div class="roadmap-title">AI transcription + summary for call recordings</div>
+        <div class="roadmap-desc">Add STT layer (Whisper or similar) on top of existing Twilio recordings. Post-call summary button + shareable link. Requested on multiple demos. Both Lemlist and Apollo already ship this.</div>
+      </div>
+      <span class="effort-badge effort-mid">Medium</span>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">03</div>
+      <div>
+        <div class="roadmap-title">Call reports per sequence</div>
+        <div class="roadmap-desc">New filter/view on existing call data — sequence-level breakdown of calls, outcomes, and duration. No new data collection needed, only new reporting UI.</div>
+      </div>
+      <span class="effort-badge effort-mid">Medium</span>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">04</div>
+      <div>
+        <div class="roadmap-title">Voicemail drop (1-click pre-recorded)</div>
+        <div class="roadmap-desc">Record templates in Settings → Calls. During a live call, one click drops the recording and logs "Left Voicemail" automatically. Twilio &lt;Play&gt; verb — no new infra, builds on existing Cloud Calls layer.</div>
+        <a class="jira-link" href="https://replyio.atlassian.net/browse/REPLY-50822" target="_blank">REPLY-50822 ↗</a>
+      </div>
+      <span class="effort-badge effort-mid">Medium</span>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num">05</div>
+      <div>
+        <div class="roadmap-title">Parallel / Power dialer</div>
+        <div class="roadmap-desc">Dial multiple contacts simultaneously, connect SDR only to those who answer, auto-drop voicemail to the rest. Requires new dialer architecture. Depends on step 4. Potential $40K deal unlocked.</div>
+      </div>
+      <span class="effort-badge effort-high">Large</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
